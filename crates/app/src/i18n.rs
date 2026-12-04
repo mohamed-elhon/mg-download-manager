@@ -66,7 +66,8 @@ pub fn lang() -> Lang {
     if let Some(l) = *CURRENT.read().unwrap() {
         return l;
     }
-    let l = i18n().system_lang();
+    // MG edition: Arabic until a language is chosen (Options, Language).
+    let l = i18n().from_code("ar").unwrap_or_else(|| i18n().system_lang());
     use_lang(l);
     l
 }
@@ -75,6 +76,7 @@ pub fn lang() -> Lang {
 pub fn set_lang(code: Option<&str>) {
     let l = code
         .and_then(|c| i18n().from_code(c))
+        .or_else(|| i18n().from_code("ar"))
         .unwrap_or_else(|| i18n().system_lang());
     use_lang(l);
 }

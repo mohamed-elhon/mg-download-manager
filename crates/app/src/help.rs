@@ -12,11 +12,13 @@ use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 
 /// The repository: problem reports, releases, source, licences.
-pub const REPO: &str = "https://github.com/anefzaoui/misterdownloadmanager";
+pub const REPO: &str = "https://github.com/mohamed-elhon/mg-download-manager";
+/// The original project this one is a modified copy of (GPL-3.0): About credits it.
+pub const UPSTREAM: &str = "https://github.com/anefzaoui/misterdownloadmanager";
 /// The creator's GitHub Sponsors page: Help → Support MDM, About's last line. The website, the
 /// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
 pub const SPONSORS: &str = "https://github.com/sponsors/anefzaoui";
-const LATEST: &str = "https://api.github.com/repos/anefzaoui/misterdownloadmanager/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/mohamed-elhon/mg-download-manager/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("MDM_COMMIT");
 /// While MDM runs, the automatic check comes again this often (it also checks at every start).
@@ -371,7 +373,7 @@ impl Updates {
                     Some(Ok(Found::Latest)) => {
                         let line = crate::i18n::fmt(
                             crate::i18n::t(
-                                "You have the latest version of Mister Download Manager ({version}).",
+                                "You have the latest version of MG Download Manager ({version}).",
                             ),
                             &[("version", VERSION)],
                         );
@@ -391,7 +393,7 @@ impl Updates {
                     Some(Ok(Found::Newer(rel))) => {
                         let line = crate::i18n::fmt(
                             crate::i18n::t(
-                                "Mister Download Manager {version} is available (released {date}).",
+                                "MG Download Manager {version} is available (released {date}).",
                             ),
                             &[("version", &rel.version), ("date", &rel.date)],
                         );
@@ -713,7 +715,7 @@ impl About {
         window(
             ctx,
             "about",
-            "About Mister Download Manager",
+            "About MG Download Manager",
             [420.0, 236.0 + extra],
             false,
             winui::BG(),
@@ -729,7 +731,7 @@ impl About {
                     &p,
                     o.x + 80.0,
                     o.y + 28.0,
-                    crate::i18n::t("Mister Download Manager"),
+                    crate::i18n::t("MG Download Manager"),
                     ink,
                 );
                 let version = crate::i18n::fmt(
@@ -783,18 +785,48 @@ impl About {
                 ) {
                     crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md"));
                 }
-                // Its own row under them: the creator's Sponsors page (Help → Support MDM).
+                // MG edition: the credit to the original project and its author (GPL-3.0).
                 y += 22.0;
                 if winui::link(
                     ui,
                     &p,
                     o.x + 80.0,
                     y,
-                    "Support MDM on GitHub Sponsors",
+                    "Based on Mister Download Manager (GPL-3.0)",
+                    "upstream",
+                ) {
+                    crate::launch::open(UPSTREAM);
+                }
+                y += 18.0;
+                if winui::link(
+                    ui,
+                    &p,
+                    o.x + 80.0,
+                    y,
+                    "Original author: Ahmed Nefzaoui",
+                    "upstream-author",
+                ) {
+                    crate::launch::open("https://github.com/anefzaoui");
+                }
+                y += 18.0;
+                if winui::link(
+                    ui,
+                    &p,
+                    o.x + 80.0,
+                    y,
+                    "Support the original author on GitHub Sponsors",
                     "support",
                 ) {
                     support();
                 }
+                y += 18.0;
+                let _ = winui::text(
+                    &p,
+                    o.x + 80.0,
+                    y,
+                    "MG edition by Mohamed Gomaa (mohamed-elhon)",
+                    winui::MUTED(),
+                );
                 // The last row ends above OK (at 204 when it fits as planned).
                 crate::dialogs::grow_px(ui.ctx(), "about", y + 12.0 - (o.y + 194.0));
                 let ok = winui::button(
@@ -948,7 +980,7 @@ impl TellFriend {
     fn message() -> String {
         crate::i18n::fmt(
             crate::i18n::t(
-                "I download with Mister Download Manager: fast, free, and it looks like the download manager you already know. {link}",
+                "I download with MG Download Manager: fast, free, and it looks like the download manager you already know. {link}",
             ),
             &[("link", SITE)],
         )
@@ -1067,7 +1099,7 @@ impl TellFriend {
                             .collect::<String>()
                             .replace('+', "%20")
                     };
-                    let subject = crate::i18n::t("Mister Download Manager");
+                    let subject = crate::i18n::t("MG Download Manager");
                     let opened = open::that_detached(format!(
                         "mailto:?subject={}&body={}",
                         enc(subject),

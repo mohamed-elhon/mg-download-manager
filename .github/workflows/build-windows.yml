@@ -1,0 +1,70 @@
+# MG Download Manager: builds the Windows installer, the portable zip and the browser extension
+# on GitHub's Windows runner. A pushed tag vX.Y.Z (matching Cargo.toml) also makes a release.
+name: Build Windows
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: mg-${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: mg-${{ runner.os }}-cargo-
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+      - name: Installer and portable zip
+        shell: pwsh
+        run: ./tools/installer/build.ps1
+      - name: Smoke test (silent install, files, CLI starts)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem target/dist -Filter "MG-Download-Manager-*-setup.exe" | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "mg-smoke"
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/NORESTART","/DIR=$dir","/TASKS=browser" -Wait -PassThru
+          "setup exit code: $($p.ExitCode)"
+          Get-ChildItem $dir | Format-Table Name, Length | Out-String
+          foreach ($f in "misterdownloadmanager.exe","misterdownloadmanager-nmhost.exe","misterdownloadmanager-cli.exe","LICENSE.txt","ATTRIBUTION.txt") {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
+          }
+          & (Join-Path $dir "misterdownloadmanager-cli.exe") --version
+          "cli exit code: $LASTEXITCODE"
+          if ($LASTEXITCODE) { throw "cli failed" }
+          Get-ChildItem $dir -Filter "*.json" | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName }
+      - name: Extension zip
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
+          ./tools/extension/pack.ps1
+          Copy-Item target/extension/mdm-chromium.zip "target/dist/MG-Download-Manager-$v-extension-chromium.zip"
+          Copy-Item target/extension/mdm-firefox.xpi "target/dist/MG-Download-Manager-$v-extension-firefox.xpi"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: target/dist/*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem target/dist -File | ForEach-Object { $_.FullName }
+          gh release create "${{ github.ref_name }}" @files --title "MG Download Manager ${{ github.ref_name }}" --notes-file RELEASE-NOTES-MG.md

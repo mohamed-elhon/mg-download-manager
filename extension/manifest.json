@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "description": "__MSG_description__",
     "minimum_chrome_version": "116",
-    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7cH/G9UJ3dVEuG290lFBuVoSaGysWGwchytUKOb3EQAgRyV8AOF7HkzfHZnEtppceD+7E8DrEhn8n5SsC5oEOzSJEo3fd3bL8NtKOaJhso5FfIA4jsp5xBQl1mghJQqQcZuJe5H2atrf64dIJHN1FUEFXrY/vOmOdG7AYntdUmOd6eUJwA+jCvPdQCwOd3IeJ0gJl6exg2xAZeCgB/Ps0mqrApspnuLwpEllaiApMbQOrYh3SeYpI2cfJnHaYWYrSNl7i8Wu8mtNA1nKyKnQxZlOktU4mDtvtSRWdfSCm7rApzKByGbBLqbX+DB3dqxaWFnSb43Aa+hscVvlRhSuLwIDAQAB",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1tuJCt4th+ZPWpqZGHksEuANku+vhSCNYb3oYrB/jx5fZIemSFCVSKsAaZM4gH1YKbayv/ruTpfwHhYiKwcoods+gsU0GZbKYBAJmuOawogoXucQGJE5LtgXDGPpq3E8fe2WF6gV9ZSZGbWMOiNdulPdYstRIFwSrFKUin1UN+gJRnNZWfFfhbKQS8A1fW18I5RHVM1wrSZwHClL99snNOW9+ssEg0l7xKkgjJJ6NqFal8tnhE2zz5MeCTj6JJly3LoxWo3vaQtQ0J8F7zi5Jvwboo/3cOHA19oWLe4h9UaQ/6aH6+Z9tvtNo39nXVc5qBGO+K0y9C2vAgSbUncNwQIDAQAB",
     "permissions": [
         "downloads",
         "contextMenus",
